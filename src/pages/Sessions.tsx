@@ -1,5 +1,6 @@
-import { CalendarX2, Clock, Star, XCircle } from 'lucide-react';
+import { Calendar, CalendarX2, Clock, List, Star, XCircle } from 'lucide-react';
 import { useState } from 'react';
+import { SessionsCalendar } from '../components/SessionsCalendar';
 import { Avatar, EmptyState, Modal, Stars, StatusBadge, btnDanger, btnGhost, btnPrimary, card } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { credits, fmtDateTime } from '../format';
@@ -12,6 +13,7 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
   const { state, currentMemberId, cancel, rate, now } = useStore();
   const { report } = useToast();
   const [filter, setFilter] = useState<'All' | BookingStatus>('All');
+  const [view, setView] = useState<'list' | 'calendar'>('list');
   const [confirm, setConfirm] = useState<Booking | null>(null);
   const [hover, setHover] = useState<Record<string, number>>({});
 
@@ -26,15 +28,29 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
         <p className="text-sm text-slate-500">Sessions you booked as a learner. Cancel 2+ hours ahead for a full refund; later cancellations refund 50% (rounded down).</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={`b3d b3d-soft rounded-full px-4 py-1.5 text-sm font-semibold ${filter === f ? 'is-on' : ''}`}>
-            {f} {f === 'All' ? mine.length : count(f)}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((f) => (
+            <button key={f} onClick={() => { setFilter(f); setView('list'); }} className={`b3d b3d-soft rounded-full px-4 py-1.5 text-sm font-semibold ${view === 'list' && filter === f ? 'is-on' : ''}`}>
+              {f} {f === 'All' ? mine.length : count(f)}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setView('list')} className={`b3d b3d-soft inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${view === 'list' ? 'is-on' : ''}`}>
+            <List size={14} /> List
           </button>
-        ))}
+          <button type="button" onClick={() => setView('calendar')} className={`b3d b3d-soft inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${view === 'calendar' ? 'is-on' : ''}`}>
+            <Calendar size={14} /> Calendar
+          </button>
+        </div>
       </div>
 
-      {shown.length === 0 ? (
+      {view === 'calendar' ? (
+        <div className={`${card} p-5`}>
+          <SessionsCalendar bookings={mine} currentMemberId={currentMemberId} now={now} />
+        </div>
+      ) : shown.length === 0 ? (
         <EmptyState icon={<CalendarX2 size={26} />} title={mine.length === 0 ? 'No sessions yet' : `No ${filter.toLowerCase()} sessions`} text="Find a skill you want to learn in the marketplace." action={<button className={btnPrimary} onClick={() => go('marketplace')}>Browse marketplace</button>} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">

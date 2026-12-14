@@ -80,6 +80,48 @@ export function averageRating(offer: Pick<Offer, 'ratingTotal' | 'ratingCount'>)
   return offer.ratingCount === 0 ? 0 : offer.ratingTotal / offer.ratingCount;
 }
 
+/** Suggests available offers in categories the member has booked before. */
+export function getRecommendedOffers(
+  state: State,
+  memberId: string,
+  now: Date,
+  limit = 3,
+): { categories: Offer['category'][]; offers: Offer[] } {
+  const offerById = new Map(state.offers.map((o) => [o.id, o]));
+  const catCounts = new Map<Offer['category'], number>();
+  const activeOfferIds = new Set<string>();
+
+  for (const b of state.bookings) {
+    if (b.learnerId !== memberId) continue;
+    const offer = offerById.get(b.offerId);
+    if (offer) catCounts.set(offer.category, (catCounts.get(offer.category) ?? 0) + 1);
+    if (b.status === 'Booked') activeOfferIds.add(b.offerId);
+  }
+
+  if (catCounts.size === 0) return { categories: [], offers: [] };
+
+  const categories = [...catCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([c]) => c);
+
+  const candidates = state.offers.filter(
+    (o) =>
+      o.mentorId !== memberId &&
+      catCounts.has(o.category) &&
+      !activeOfferIds.has(o.id) &&
+      getAvailableSlots(o, now).length > 0,
+  );
+
+  candidates.sort(
+    (a, b) =>
+      (catCounts.get(b.category) ?? 0) - (catCounts.get(a.category) ?? 0) ||
+      averageRating(b) - averageRating(a) ||
+      b.ratingCount - a.ratingCount,
+  );
+
+  return { categories, offers: candidates.slice(0, limit) };
+}
+
 function makeTx(
   id: string,
   memberId: string,

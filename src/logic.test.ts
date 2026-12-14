@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, getAvailableSlots, getBalance, isValidState, refundFor, reducer } from './logic';
+import { applyAction, getAvailableSlots, getBalance, getRecommendedOffers, isValidState, refundFor, reducer } from './logic';
 import { createSeedState } from './seed';
 import type { Action, Offer, State } from './types';
 
@@ -235,5 +235,25 @@ describe('storage safety + ledger invariant', () => {
     s = must(applyAction(s, { type: 'COMPLETE', bookingId: s.bookings[1].id, memberId: 'm3', now: at(81), txId: uid('TX') }));
     for (const m of s.members) expect(getBalance(s, m.id)).toBe(ledgerSum(s, m.id));
     expect(isValidState(s)).toBe(true);
+  });
+});
+
+describe('recommendations', () => {
+  it('returns empty before any booking', () => {
+    const s = createSeedState(T0);
+    const r = getRecommendedOffers(s, 'm1', T0);
+    expect(r.categories).toEqual([]);
+    expect(r.offers).toEqual([]);
+  });
+  it('recommends other open offers in previously booked categories and excludes own/booked/full offers', () => {
+    let s = createSeedState(T0);
+    // m1 books o3 (Design, mentor m2)
+    const slotId = s.offers.find((o) => o.id === 'o3')!.slots[0].id;
+    s = must(applyAction(s, { type: 'BOOK', offerId: 'o3', slotId, learnerId: 'm1', now: T0.toISOString(), bookingId: uid('BK'), txId: uid('TX') }));
+    const r = getRecommendedOffers(s, 'm1', T0);
+    expect(r.categories).toEqual(['Design']);
+    // o4 is the other Design offer with open slots; o3 is already actively booked
+    expect(r.offers.map((o) => o.id)).toEqual(['o4']);
+    expect(r.offers.every((o) => o.mentorId !== 'm1')).toBe(true);
   });
 });

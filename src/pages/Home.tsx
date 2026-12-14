@@ -1,8 +1,9 @@
-import { ArrowRight, CalendarClock, Coins, Compass, Handshake, Hourglass, ShieldCheck, Trophy } from 'lucide-react';
+import { ArrowRight, CalendarClock, Coins, Compass, Handshake, Hourglass, ShieldCheck, Sparkles, Star, Trophy } from 'lucide-react';
 import { MemberSelect } from '../components/Layout';
-import { Avatar, StatusBadge, btnGhost, card } from '../components/ui';
-import { ROLL_NUMBER, fmtDateTime } from '../format';
-import { getWalletSummary } from '../logic';
+import { SessionsCalendar } from '../components/SessionsCalendar';
+import { Avatar, Badge, btnGhost, btnPrimary, card } from '../components/ui';
+import { ROLL_NUMBER, credits } from '../format';
+import { averageRating, getAvailableSlots, getRecommendedOffers, getWalletSummary } from '../logic';
 import type { Route } from '../router';
 import { useStore } from '../store';
 
@@ -10,10 +11,7 @@ export default function Home({ go }: { go: (r: Route) => void }) {
   const { state, currentMemberId, now } = useStore();
   const me = state.members.find((m) => m.id === currentMemberId)!;
   const w = getWalletSummary(state, currentMemberId);
-  const upcoming = state.bookings
-    .filter((b) => b.status === 'Booked' && (b.learnerId === currentMemberId || b.mentorId === currentMemberId))
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
-    .slice(0, 4);
+  const recs = getRecommendedOffers(state, currentMemberId, now, 3);
 
   const board = state.members
     .map((m) => {
@@ -73,51 +71,96 @@ export default function Home({ go }: { go: (r: Route) => void }) {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
-        {/* upcoming */}
+        {/* upcoming sessions calendar */}
         <div className={`${card} p-6 lg:col-span-2`}>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-bold text-navy-900"><CalendarClock size={18} className="text-indigo-600" /> Upcoming sessions for {me.name.split(' ')[0]}</h2>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-bold text-navy-900">
+              <CalendarClock size={18} className="text-indigo-600" /> Upcoming sessions calendar
+            </h2>
             <button className={btnGhost + ' !py-1.5'} onClick={() => go('sessions')}>View all</button>
           </div>
-          {upcoming.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">No upcoming sessions yet. Explore the marketplace to book your first one!</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {upcoming.map((b) => {
-                const asLearner = b.learnerId === currentMemberId;
-                return (
-                  <li key={b.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold text-navy-900">{b.skillTitle}</div>
-                      <div className="text-xs text-slate-500">
-                        {fmtDateTime(b.start)} · {b.duration} min · {asLearner ? `Learning from ${b.mentorName}` : `Teaching ${b.learnerName}`}
-                      </div>
-                    </div>
-                    <StatusBadge status={b.status} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <SessionsCalendar bookings={state.bookings} currentMemberId={currentMemberId} now={now} />
         </div>
 
         {/* leaderboard */}
         <div className={`${card} p-6`}>
           <h2 className="mb-4 flex items-center gap-2 font-bold text-navy-900"><Trophy size={18} className="text-amber-500" /> Top mentors</h2>
           <ol className="space-y-3">
-            {board.map(({ m, sessions, credits }, i) => (
+            {board.map(({ m, sessions, credits: earned }, i) => (
               <li key={m.id} className="flex items-center gap-3">
                 <span className="w-4 text-sm font-bold text-slate-400">{i + 1}</span>
                 <Avatar member={m} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-navy-900">{m.name}</div>
-                  <div className="text-xs text-slate-500">{sessions} completed · {credits} credits earned</div>
+                  <div className="text-xs text-slate-500">{sessions} completed · {earned} credits earned</div>
                 </div>
               </li>
             ))}
           </ol>
           <p className="mt-4 text-[11px] text-slate-400">Updates as mentors complete sessions.</p>
         </div>
+      </section>
+
+      {/* recommended offers */}
+      <section className={`${card} p-6`}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 font-bold text-navy-900">
+              <Sparkles size={18} className="text-indigo-600" /> Recommended for {me.name.split(' ')[0]}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {recs.categories.length > 0
+                ? `Based on your previous bookings in ${recs.categories.join(', ')}.`
+                : 'Book your first session to unlock personalized skill suggestions based on your favorite categories.'}
+            </p>
+          </div>
+          <button className={btnGhost + ' !py-1.5'} onClick={() => go('marketplace')}>
+            Browse all <ArrowRight size={14} />
+          </button>
+        </div>
+
+        {recs.offers.length === 0 ? (
+          <div className="neu-in flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5 text-sm text-slate-500">
+            <span>
+              {recs.categories.length > 0
+                ? 'You have already explored all open offers in your booked categories. Try a new category in the marketplace!'
+                : 'No recommendations yet — once you book a session, similar skills in that category will appear here.'}
+            </span>
+            <button className={btnPrimary + ' !py-2'} onClick={() => go('marketplace')}>Explore skills</button>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recs.offers.map((o) => {
+              const mentor = state.members.find((m) => m.id === o.mentorId);
+              const free = getAvailableSlots(o, now).length;
+              return (
+                <article key={o.id} className="neu-in flex flex-col rounded-2xl p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="indigo">{o.category}</Badge>
+                    <Badge tone="slate">{o.level}</Badge>
+                  </div>
+                  <h3 className="mt-2.5 font-bold text-navy-900">{o.title}</h3>
+                  <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
+                    <Avatar member={mentor} size={22} /> {o.mentorName}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
+                    <span className="font-bold text-indigo-700">{credits(o.cost)} · {o.duration}m</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Star size={12} className="fill-amber-400 text-amber-400" />
+                      {o.ratingCount ? averageRating(o).toFixed(1) : 'New'}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between pt-1">
+                    <span className="text-xs font-medium text-emerald-700">{free} slot{free === 1 ? '' : 's'} open</span>
+                    <button className={btnPrimary + ' !px-3 !py-1.5 !text-xs'} onClick={() => go('marketplace')}>
+                      Book in Marketplace
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <p className="text-center text-xs text-slate-400">Current time (live): {now.toLocaleString('en-IN')} · all session rules use this real clock.</p>

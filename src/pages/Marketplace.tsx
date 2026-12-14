@@ -1,9 +1,9 @@
-import { CheckCircle2, Clock, Coins, PackageSearch, Search, Star, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Coins, PackageSearch, Search, Sparkles, Star, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Avatar, Badge, EmptyState, Modal, btnGhost, btnPrimary, card, input } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { fmtDateTime, credits } from '../format';
-import { averageRating, getAvailableSlots, getBalance, isSlotAvailable } from '../logic';
+import { averageRating, getAvailableSlots, getBalance, getRecommendedOffers, isSlotAvailable } from '../logic';
 import { useStore } from '../store';
 import { CATEGORIES, LEVELS, type Offer } from '../types';
 
@@ -43,6 +43,8 @@ export default function Marketplace() {
   };
 
   const selected = state.offers.find((o) => o.id === booking);
+  const recs = useMemo(() => getRecommendedOffers(state, currentMemberId, now, 3), [state, currentMemberId, now]);
+  const showRecs = recs.offers.length > 0 && !q.trim() && cat === 'All' && lvl === 'All';
 
   return (
     <div className="space-y-5">
@@ -50,6 +52,41 @@ export default function Marketplace() {
         <h1 className="text-2xl font-bold text-navy-900">Skill Marketplace</h1>
         <p className="text-sm text-slate-500">{state.offers.length} skills offered by your classmates. Pay with time credits.</p>
       </div>
+
+      {showRecs && (
+        <section className={`${card} p-5`}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-bold text-navy-900">
+              <Sparkles size={16} className="text-indigo-600" /> Recommended for you
+            </h2>
+            <span className="text-xs text-slate-500">Based on your bookings in {recs.categories.join(', ')}</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recs.offers.map((o) => {
+              const mentor = state.members.find((m) => m.id === o.mentorId);
+              const free = getAvailableSlots(o, now).length;
+              return (
+                <article key={`rec-${o.id}`} className="neu-in flex flex-col rounded-2xl p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="indigo">{o.category}</Badge>
+                    <Badge tone={levelTone[o.level]}>{o.level}</Badge>
+                  </div>
+                  <h3 className="mt-2 font-bold text-navy-900">{o.title}</h3>
+                  <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                    <Avatar member={mentor} size={22} /> {o.mentorName}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between pt-1">
+                    <span className="text-xs font-semibold text-slate-600">{credits(o.cost)} · {free} open</span>
+                    <button className={btnPrimary + ' !px-3 !py-1.5 !text-xs'} onClick={() => openOffer(o)}>
+                      Book session
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className={`${card} grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4`}>
         <label className="relative sm:col-span-2 lg:col-span-1">
