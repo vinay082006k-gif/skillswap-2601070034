@@ -34,7 +34,10 @@ export default function Home({ go }: { go: (r: Route) => void }) {
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Roll No.</span>
             <span className="text-lg font-bold tracking-widest sm:text-xl">{ROLL_NUMBER}</span>
           </div>
-          <h1 className="mt-5 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Share What You Know. Learn What You Love.</h1>
+          <h1 className="mt-5 max-w-2xl font-serif text-4xl font-normal leading-[1.08] tracking-tight sm:text-6xl">
+            Share What You Know.{' '}
+            <span className="italic text-[#d94e1f] dark:text-[#ffb469]">Learn What You Love.</span>
+          </h1>
           <p className="mt-4 max-w-2xl text-base text-navy-700 sm:text-lg">
             SkillSwap is a peer-to-peer skill exchange for students. Teach something you're good at to <b>earn time credits</b>, then spend those credits to learn from your classmates. No money, just 1-5 credits per session.
           </p>
