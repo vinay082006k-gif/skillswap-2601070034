@@ -32,7 +32,7 @@ const SPECS: OfferSpec[] = [
   { id: 'o4', title: 'Logo Design Principles', mentor: 'm2', category: 'Design', level: 'Intermediate', duration: 30, cost: 2, avg: 4.5, count: 12, slots: [300, [3, 16, 30], [7, 10, 0]] },
   { id: 'o5', title: 'Conversational Spanish', mentor: 'm3', category: 'Languages', level: 'Beginner', duration: 30, cost: 2, avg: 4.7, count: 18, slots: [360, [2, 19, 0], [4, 19, 0]] },
   { id: 'o6', title: 'IELTS Speaking Practice', mentor: 'm3', category: 'Languages', level: 'Intermediate', duration: 60, cost: 4, avg: 4.4, count: 9, slots: [[3, 9, 30], [5, 9, 30]] },
-  { id: 'o7', title: 'Acoustic Guitar Basics', mentor: 'm4', category: 'Music', level: 'Beginner', duration: 60, cost: 3, avg: 4.8, count: 27, slots: [[1, 18, 30], [4, 17, 0], [6, 17, 0]] },
+  { id: 'o7', title: 'Acoustic Guitar Basics', mentor: 'm4', category: 'Music', level: 'Beginner', duration: 60, cost: 3, avg: 4.8, count: 27, slots: [60, [1, 18, 30], [4, 17, 0], [6, 17, 0]] },
   { id: 'o8', title: 'Calculus Problem Solving', mentor: 'm4', category: 'Academics', level: 'Advanced', duration: 60, cost: 5, avg: 4.3, count: 7, slots: [] },
   { id: 'o9', title: 'Startup Pitch Deck Review', mentor: 'm5', category: 'Business', level: 'Intermediate', duration: 30, cost: 2, avg: 4.6, count: 11, slots: [[2, 12, 0], [5, 12, 0]] },
   { id: 'o10', title: 'Excel for Business Analytics', mentor: 'm5', category: 'Business', level: 'Beginner', duration: 30, cost: 1, avg: 4.2, count: 20, slots: [3, 90, [3, 15, 0]] },
