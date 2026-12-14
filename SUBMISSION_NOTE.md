@@ -2,8 +2,8 @@
 
 - **Project:** SkillSwap (Peer Skill Exchange & Time-Credit Platform)
 - **College Roll Number:** `2601070034` (displayed prominently on the landing page)
-- **Live URL:** _(Add your Vercel public URL after deployment)_
-- **Source Code:** _(Add your GitHub repository URL or ZIP reference)_
+- **Live URL:** https://skillswap-two-omega.vercel.app
+- **Source Code:** https://github.com/vinay082006k-gif/skillswap-2601070034
 
 ---
 
