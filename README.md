@@ -41,10 +41,4 @@ Key ideas:
 6. Mentor Desk: create an offer (try an empty title / no slot to see the validation messages).
 7. Refresh the page: everything persists. *Reset Demo* restores the original data.
 
-## Deploy to Vercel
 
-1. Push this folder to a GitHub repository.
-2. Go to https://vercel.com/new, import the repo, keep the detected **Vite** settings, click **Deploy**.
-   (Or: `npx vercel` then `npx vercel --prod`.)
-
-Routing uses `#/` hash links, so there are no 404s on refresh.
