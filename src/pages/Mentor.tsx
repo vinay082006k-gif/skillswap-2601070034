@@ -51,14 +51,14 @@ export default function Mentor() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy-900">Mentor Desk</h1>
+        <h1 className="text-2xl font-bold text-navy-900">Mentor Desk</h1>
         <p className="text-sm text-slate-500">{me.name}'s teaching dashboard. Credits arrive only after you mark a session completed.</p>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Active offers</div><div className="mt-1 text-3xl font-extrabold text-navy-900">{offers.length}</div></div>
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits pending</div><div className="mt-1 text-3xl font-extrabold text-sky-600">{pending}</div></div>
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits earned from teaching</div><div className="mt-1 text-3xl font-extrabold text-emerald-600">{earned}</div></div>
+        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Active offers</div><div className="mt-1 text-3xl font-bold text-navy-900">{offers.length}</div></div>
+        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits pending</div><div className="mt-1 text-3xl font-bold text-sky-600">{pending}</div></div>
+        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits earned from teaching</div><div className="mt-1 text-3xl font-bold text-emerald-600">{earned}</div></div>
       </section>
 
       {/* bookings */}

@@ -3,14 +3,13 @@ import { useEffect, type ReactNode } from 'react';
 import type { Member } from '../types';
 
 export function Avatar({ member, size = 36 }: { member: Pick<Member, 'initials' | 'hue'> | undefined; size?: number }) {
-  const hue = member?.hue ?? 220;
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, fontSize: size * 0.38, background: `linear-gradient(135deg, hsl(${hue} 70% 58%), hsl(${hue + 35} 70% 42%))` }}
+      className="neu-sm inline-flex shrink-0 items-center justify-center rounded-full font-bold text-indigo-600"
+      style={{ width: size, height: size, fontSize: size * 0.4, background: 'var(--key)' }}
       aria-hidden
     >
-      {member?.initials ?? '?'}
+      {(member?.initials ?? '?').slice(0, 1)}
     </span>
   );
 }
@@ -48,8 +47,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/30 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg overflow-y-auto neu rounded-t-3xl p-6 sm:rounded-3xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-bold text-navy-900">{title}</h2>
           <button onClick={onClose} className="b3d b3d-soft rounded-full p-1.5" aria-label="Close">
@@ -79,6 +78,6 @@ export const btnGhost =
   'b3d b3d-soft inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold';
 export const btnDanger =
   'b3d b3d-danger inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold';
-export const card = 'rounded-3xl border border-slate-200/70 bg-white shadow-card';
+export const card = 'neu rounded-3xl';
 export const input =
-  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100';
+  'neu-in w-full rounded-2xl border-0 bg-transparent px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-4 focus:ring-indigo-200';

@@ -34,17 +34,17 @@ export default function Wallet() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">My Wallet</h1>
+          <h1 className="text-2xl font-bold text-navy-900">My Wallet</h1>
           <p className="text-sm text-slate-500">{me.name}'s time credits. The balance is always calculated from the ledger below.</p>
         </div>
         <button className={btnGhost} onClick={exportCsv} disabled={txs.length === 0}><Download size={16} /> Export CSV</button>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-3xl bg-gradient-to-br from-navy-900 to-indigo-600 p-5 text-white shadow-card sm:col-span-2 lg:col-span-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-200">Available balance</div>
-          <div className="mt-1 text-5xl font-extrabold" data-testid="balance">{w.balance}</div>
-          <div className="text-sm text-indigo-200">credits</div>
+        <div className="peach-panel rounded-3xl p-5 text-navy-900 sm:col-span-2 lg:col-span-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-800">Available balance</div>
+          <div className="mt-1 text-5xl font-bold" data-testid="balance">{w.balance}</div>
+          <div className="text-sm text-indigo-800">credits</div>
         </div>
         <Stat icon={<TrendingUp size={18} />} label="Total earned" value={w.earned} hint="Initial grant + mentor earnings" tone="text-emerald-600" />
         <Stat icon={<TrendingDown size={18} />} label="Total spent" value={w.spent} hint="Booking deductions" tone="text-rose-600" />
@@ -108,7 +108,7 @@ function Stat({ icon, label, value, hint, tone }: { icon: React.ReactNode; label
   return (
     <div className={`${card} p-5`}>
       <div className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${tone}`}>{icon} {label}</div>
-      <div className="mt-2 text-3xl font-extrabold text-navy-900">{value}</div>
+      <div className="mt-2 text-3xl font-bold text-navy-900">{value}</div>
       <div className="text-xs text-slate-500">{hint}</div>
     </div>
   );

@@ -26,24 +26,24 @@ export default function Home({ go }: { go: (r: Route) => void }) {
   return (
     <div className="space-y-6">
       {/* hero */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-900 via-navy-800 to-indigo-700 p-6 text-white shadow-card sm:p-10">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl" />
+      <section className="peach-panel relative overflow-hidden rounded-[2rem] p-6 text-navy-900 sm:p-10">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-white/30 blur-3xl" />
         <div className="relative">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-navy-900 shadow-lg" data-testid="roll-number">
+          <div className="inline-flex items-center gap-2 neu rounded-full px-4 py-2 text-navy-900" data-testid="roll-number">
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Roll No.</span>
-            <span className="text-lg font-extrabold tracking-widest sm:text-xl">{ROLL_NUMBER}</span>
+            <span className="text-lg font-bold tracking-widest sm:text-xl">{ROLL_NUMBER}</span>
           </div>
-          <h1 className="mt-5 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Share What You Know. Learn What You Love.</h1>
-          <p className="mt-4 max-w-2xl text-base text-indigo-100 sm:text-lg">
+          <h1 className="mt-5 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Share What You Know. Learn What You Love.</h1>
+          <p className="mt-4 max-w-2xl text-base text-navy-700 sm:text-lg">
             SkillSwap is a peer-to-peer skill exchange for students. Teach something you're good at to <b>earn time credits</b>, then spend those credits to learn from your classmates. No money, just 1-5 credits per session.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button onClick={() => go('marketplace')} className="b3d b3d-soft inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold">
               <Compass size={18} /> Explore the Marketplace <ArrowRight size={16} />
             </button>
-            <MemberSelect dark />
-            <div className="flex items-center gap-2 rounded-2xl bg-amber-300 px-4 py-2.5 font-bold text-amber-950">
+            <MemberSelect />
+            <div className="flex items-center gap-2 neu rounded-2xl px-4 py-2.5 font-bold text-indigo-700">
               <Coins size={18} />
               <span className="text-xl leading-none">{w.balance}</span>
               <span className="text-xs font-semibold">credits for {me.name.split(' ')[0]}</span>
