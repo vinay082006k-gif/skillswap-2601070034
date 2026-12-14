@@ -28,7 +28,7 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
 
       <div className="flex flex-wrap gap-2">
         {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${filter === f ? 'bg-navy-900 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}>
+          <button key={f} onClick={() => setFilter(f)} className={`b3d b3d-soft rounded-full px-4 py-1.5 text-sm font-semibold ${filter === f ? 'is-on' : ''}`}>
             {f} {f === 'All' ? mine.length : count(f)}
           </button>
         ))}
@@ -68,7 +68,7 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
                       <span className="text-sm font-medium text-slate-600">Rate this session:</span>
                       <span className="flex" onMouseLeave={() => setHover((h) => ({ ...h, [b.id]: 0 }))}>
                         {[1, 2, 3, 4, 5].map((n) => (
-                          <button key={n} aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`} onMouseEnter={() => setHover((h) => ({ ...h, [b.id]: n }))} onClick={() => report(rate(b.id, n))} className="p-0.5">
+                          <button key={n} aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`} onMouseEnter={() => setHover((h) => ({ ...h, [b.id]: n }))} onClick={() => report(rate(b.id, n))} className="b3d-icon p-0.5">
                             <Star size={24} className={n <= (hover[b.id] ?? 0) ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />
                           </button>
                         ))}

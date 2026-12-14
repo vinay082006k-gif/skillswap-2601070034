@@ -164,9 +164,7 @@ function BookingModal({ offer, onClose }: { offer: Offer; onClose: () => void })
               key={s.id}
               disabled={!open}
               onClick={() => { setSlotId(s.id); setError(null); }}
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition ${
-                slotId === s.id ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200 hover:border-indigo-300'
-              } disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400`}
+              className={`b3d b3d-soft flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm ${slotId === s.id ? 'is-on' : ''}`}
             >
               <span className="font-medium">{fmtDateTime(s.start)}</span>
               {open ? <Badge tone="green">Open</Badge> : <Badge>{label}</Badge>}

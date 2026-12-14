@@ -1,5 +1,5 @@
-import { ArrowLeftRight, CalendarCheck, Coins, GraduationCap, LayoutDashboard, RotateCcw, Store, Users } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ArrowLeftRight, CalendarCheck, Coins, GraduationCap, LayoutDashboard, Moon, RotateCcw, Store, Sun, Users } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { getBalance } from '../logic';
 import { ROLL_NUMBER } from '../format';
 import type { Route } from '../router';
@@ -15,13 +15,26 @@ export const NAV: { route: Route; label: string; icon: typeof Store }[] = [
   { route: 'mentor', label: 'Mentor Desk', icon: GraduationCap },
 ];
 
-export function Logo({ light = false }: { light?: boolean }) {
+function useTheme() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem('skillswap:theme', dark ? 'dark' : 'light');
+    } catch {
+      /* ignore */
+    }
+  }, [dark]);
+  return { dark, toggle: () => setDark((d) => !d) };
+}
+
+export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
         <ArrowLeftRight size={19} strokeWidth={2.5} />
       </span>
-      <span className={`text-xl font-extrabold tracking-tight ${light ? 'text-white' : 'text-navy-900'}`}>
+      <span className={`${compact ? 'hidden min-[460px]:inline ' : ''}text-xl font-extrabold tracking-tight ${light ? 'text-white' : 'text-navy-900'}`}>
         Skill<span className="text-indigo-500">Swap</span>
       </span>
     </span>
@@ -35,12 +48,12 @@ export function MemberSelect({ dark = false }: { dark?: boolean }) {
     <label className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${dark ? 'border-white/20 bg-white/10 text-white' : 'border-slate-200 bg-white'}`}>
       <Avatar member={me} size={30} />
       <span className="flex flex-col whitespace-nowrap">
-        <span className={`text-[10px] font-semibold uppercase tracking-wider ${dark ? 'text-indigo-200' : 'text-slate-400'}`}>Demo member</span>
+        <span className={`hidden text-[10px] font-semibold uppercase tracking-wider min-[460px]:block ${dark ? 'text-indigo-200' : 'text-slate-400'}`}>Demo member</span>
         <select
           aria-label="Switch demo member"
           value={currentMemberId}
           onChange={(e) => switchMember(e.target.value)}
-          className={`-ml-0.5 cursor-pointer bg-transparent text-sm font-semibold outline-none ${dark ? 'text-white' : 'text-navy-900'}`}
+          className={`-ml-0.5 w-[6.5rem] cursor-pointer truncate bg-transparent text-sm min-[460px]:w-auto font-semibold outline-none ${dark ? 'text-white' : 'text-navy-900'}`}
         >
           {state.members.map((m) => (
             <option key={m.id} value={m.id} className="text-slate-900">
@@ -57,6 +70,7 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
   const { state, currentMemberId, resetDemo, recovered } = useStore();
   const { report, push } = useToast();
   const [confirmReset, setConfirmReset] = useState(false);
+  const { dark, toggle } = useTheme();
   const balance = getBalance(state, currentMemberId);
 
   return (
@@ -72,7 +86,7 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
               key={r}
               onClick={() => go(r)}
               aria-current={route === r ? 'page' : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${route === r ? 'bg-white/15 text-white' : 'text-indigo-100/80 hover:bg-white/10'}`}
+              className={`b3d b3d-nav flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${route === r ? 'is-on' : ''}`}
             >
               <Icon size={18} /> {label}
             </button>
@@ -83,7 +97,10 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
             <div className="text-[10px] uppercase tracking-wider text-indigo-200">College Roll No.</div>
             <div className="text-base font-bold tracking-wider text-white">{ROLL_NUMBER}</div>
           </div>
-          <button onClick={() => setConfirmReset(true)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-indigo-200 hover:bg-white/10">
+          <button onClick={toggle} aria-pressed={dark} className="b3d b3d-nav flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium">
+            {dark ? <Sun size={14} /> : <Moon size={14} />} {dark ? 'Light mode' : 'Night mode'}
+          </button>
+          <button onClick={() => setConfirmReset(true)} className="b3d b3d-nav flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium">
             <RotateCcw size={14} /> Reset Demo
           </button>
         </div>
@@ -93,18 +110,21 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
       <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <span className="lg:hidden">
-            <Logo />
+            <Logo compact />
           </span>
           <span className="hidden items-center gap-2 text-sm text-slate-500 lg:flex">
             <Users size={16} /> Viewing as
           </span>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button onClick={() => go('wallet')} className="flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-100 to-amber-50 px-3 py-2 text-sm font-bold text-amber-900 ring-1 ring-amber-200" aria-label={`Balance ${balance} credits`}>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+            <button onClick={() => go('wallet')} className="b3d b3d-gold flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-bold" aria-label={`Balance ${balance} credits`}>
               <Coins size={16} /> {balance}
               <span className="hidden text-xs font-medium sm:inline">credits</span>
             </button>
             <MemberSelect />
-            <button onClick={() => setConfirmReset(true)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Reset demo">
+            <button onClick={toggle} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to night mode'} title={dark ? 'Light mode' : 'Night mode'} className="b3d b3d-soft rounded-xl p-2">
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button onClick={() => setConfirmReset(true)} className="b3d b3d-soft rounded-xl p-2 lg:hidden" aria-label="Reset demo">
               <RotateCcw size={18} />
             </button>
           </div>
@@ -124,7 +144,7 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden" aria-label="Main mobile">
         <div className="grid grid-cols-5">
           {NAV.map(({ route: r, label, icon: Icon }) => (
-            <button key={r} onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold ${route === r ? 'text-indigo-600' : 'text-slate-500'}`}>
+            <button key={r} onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={`b3d b3d-soft m-1 flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold ${route === r ? 'is-on' : ''}`}>
               <Icon size={20} />
               {label.replace('My ', '')}
             </button>

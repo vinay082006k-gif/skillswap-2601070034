@@ -123,7 +123,7 @@ export default function Mentor() {
                 {slots.map((s) => (
                   <li key={s} className="flex items-center gap-2 rounded-full bg-indigo-50 py-1 pl-3 pr-1 text-sm text-indigo-800">
                     {fmtDateTime(new Date(s).toISOString())}
-                    <button type="button" onClick={() => setSlots(slots.filter((x) => x !== s))} aria-label="Remove slot" className="rounded-full p-1 hover:bg-indigo-100"><Trash2 size={14} /></button>
+                    <button type="button" onClick={() => setSlots(slots.filter((x) => x !== s))} aria-label="Remove slot" className="b3d-icon rounded-full p-1"><Trash2 size={14} /></button>
                   </li>
                 ))}
               </ul>

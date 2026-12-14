@@ -39,7 +39,7 @@ export default function Home({ go }: { go: (r: Route) => void }) {
             SkillSwap is a peer-to-peer skill exchange for students. Teach something you're good at to <b>earn time credits</b>, then spend those credits to learn from your classmates. No money, just 1-5 credits per session.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button onClick={() => go('marketplace')} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-navy-900 shadow-lg transition hover:bg-indigo-50">
+            <button onClick={() => go('marketplace')} className="b3d b3d-soft inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold">
               <Compass size={18} /> Explore the Marketplace <ArrowRight size={16} />
             </button>
             <MemberSelect dark />
