@@ -1,6 +1,6 @@
-import { CheckCircle2, Clock, Coins, PackageSearch, Search, Sparkles, Star, XCircle } from 'lucide-react';
+import { Clock, Coins, PackageSearch, Search, Sparkles, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Avatar, Badge, EmptyState, Modal, btnGhost, btnPrimary, card, input } from '../components/ui';
+import { Avatar, Badge, CategoryBadge, EmptyState, LevelBadge, Modal, SlotMeter, btnGhost, btnPrimary, card, input } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { fmtDateTime, credits } from '../format';
 import { averageRating, getAvailableSlots, getBalance, getRecommendedOffers, isSlotAvailable } from '../logic';
@@ -8,7 +8,6 @@ import { useStore } from '../store';
 import { CATEGORIES, LEVELS, type Offer } from '../types';
 
 type Sort = 'cost-asc' | 'cost-desc' | 'rating-desc' | 'rating-asc';
-const levelTone = { Beginner: 'green', Intermediate: 'amber', Advanced: 'red' } as const;
 
 export default function Marketplace() {
   const { state, now, currentMemberId } = useStore();
@@ -68,17 +67,20 @@ export default function Marketplace() {
               return (
                 <article key={`rec-${o.id}`} className="neu-in flex flex-col rounded-2xl p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tone="indigo">{o.category}</Badge>
-                    <Badge tone={levelTone[o.level]}>{o.level}</Badge>
+                    <CategoryBadge category={o.category} />
+                    <LevelBadge level={o.level} />
                   </div>
                   <h3 className="mt-2 font-bold text-navy-900">{o.title}</h3>
                   <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
                     <Avatar member={mentor} size={22} /> {o.mentorName}
                   </div>
-                  <div className="mt-3 flex items-center justify-between pt-1">
-                    <span className="text-xs font-semibold text-slate-600">{credits(o.cost)} · {free} open</span>
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                      <span className="inline-flex items-center gap-1 text-indigo-700" title={`${o.cost} credits`}><Coins size={13} /> {o.cost}</span>
+                      <SlotMeter total={o.slots.length} open={free} />
+                    </div>
                     <button className={btnPrimary + ' !px-3 !py-1.5 !text-xs'} onClick={() => openOffer(o)}>
-                      Book session
+                      Book
                     </button>
                   </div>
                 </article>
@@ -128,8 +130,8 @@ export default function Marketplace() {
             return (
               <article key={o.id} className={`${card} flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-xl`}>
                 <div className="flex items-start justify-between gap-2">
-                  <Badge tone="indigo">{o.category}</Badge>
-                  <Badge tone={levelTone[o.level]}>{o.level}</Badge>
+                  <CategoryBadge category={o.category} />
+                  <LevelBadge level={o.level} />
                 </div>
                 <h3 className="mt-3 text-lg font-bold leading-snug text-navy-900">{o.title}</h3>
                 <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
@@ -137,20 +139,20 @@ export default function Marketplace() {
                   {mine && <Badge tone="slate">You</Badge>}
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-xl bg-amber-50 p-2 text-amber-900"><Coins size={14} className="mx-auto mb-0.5" /><b className="text-sm">{o.cost}</b><div>credits</div></div>
-                  <div className="rounded-xl bg-slate-50 p-2 text-slate-700"><Clock size={14} className="mx-auto mb-0.5" /><b className="text-sm">{o.duration}</b><div>minutes</div></div>
-                  <div className="rounded-xl bg-slate-50 p-2 text-slate-700">
-                    <Star size={14} className="mx-auto mb-0.5 fill-amber-400 text-amber-400" />
-                    <b className="text-sm">{o.ratingCount ? avg.toFixed(1) : 'New'}</b>
-                    <div>{o.ratingCount} rating{o.ratingCount === 1 ? '' : 's'}</div>
+                  <div className="flex items-center justify-center gap-1 rounded-xl bg-amber-50 px-2 py-2.5 font-bold text-amber-900" title={`${o.cost} credit${o.cost === 1 ? '' : 's'}`}>
+                    <Coins size={14} aria-hidden /> <span>{o.cost} cr</span>
+                  </div>
+                  <div className="flex items-center justify-center gap-1 rounded-xl bg-slate-50 px-2 py-2.5 font-bold text-slate-700" title={`${o.duration} minutes`}>
+                    <Clock size={14} aria-hidden /> <span>{o.duration}m</span>
+                  </div>
+                  <div className="flex items-center justify-center gap-1 rounded-xl bg-slate-50 px-2 py-2.5 font-bold text-slate-700" title={o.ratingCount ? `${avg.toFixed(1)} average from ${o.ratingCount} ratings` : 'No ratings yet'}>
+                    <Star size={14} className="fill-amber-400 text-amber-400" aria-hidden />
+                    <span>{o.ratingCount ? `${avg.toFixed(1)}` : 'New'}</span>
+                    {o.ratingCount > 0 && <span className="font-normal text-slate-400">({o.ratingCount})</span>}
                   </div>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                  {free === 0 ? (
-                    <Badge tone="red"><XCircle size={12} /> Fully Booked</Badge>
-                  ) : (
-                    <Badge tone="green"><CheckCircle2 size={12} /> {free} slot{free === 1 ? '' : 's'} open</Badge>
-                  )}
+                  <SlotMeter total={o.slots.length} open={free} />
                   <button className={btnPrimary} onClick={() => openOffer(o)} disabled={free === 0} title={free === 0 ? 'Fully Booked' : mine ? 'This is your own offer' : 'Choose a slot'}>
                     {free === 0 ? 'Fully Booked' : mine ? 'Your offer' : 'Book session'}
                   </button>

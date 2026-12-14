@@ -1,15 +1,15 @@
-import { ArrowDownLeft, ArrowUpRight, Download, ReceiptText, ShieldCheck, TrendingDown, TrendingUp, Undo2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Award, Coins, Download, Gift, ReceiptText, ShieldCheck, TrendingDown, TrendingUp, Undo2 } from 'lucide-react';
 import { Badge, EmptyState, btnGhost, card } from '../components/ui';
 import { fmtShort } from '../format';
 import { getWalletSummary } from '../logic';
 import { useStore } from '../store';
 import type { TxType } from '../types';
 
-const typeInfo: Record<TxType, { label: string; tone: 'green' | 'red' | 'amber' | 'indigo' }> = {
-  INITIAL_GRANT: { label: 'Initial grant', tone: 'indigo' },
-  BOOKING: { label: 'Booking deduction', tone: 'red' },
-  REFUND: { label: 'Cancellation refund', tone: 'amber' },
-  EARNING: { label: 'Mentor earning', tone: 'green' },
+const typeInfo: Record<TxType, { label: string; tone: 'green' | 'red' | 'amber' | 'indigo'; icon: typeof Gift }> = {
+  INITIAL_GRANT: { label: 'Initial grant', tone: 'indigo', icon: Gift },
+  BOOKING: { label: 'Booking deduction', tone: 'red', icon: ArrowUpRight },
+  REFUND: { label: 'Cancellation refund', tone: 'amber', icon: Undo2 },
+  EARNING: { label: 'Mentor earning', tone: 'green', icon: Award },
 };
 
 export default function Wallet() {
@@ -42,7 +42,7 @@ export default function Wallet() {
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="peach-panel rounded-3xl p-5 text-navy-900 sm:col-span-2 lg:col-span-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-800">Available balance</div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-800"><Coins size={14} /> Available balance</div>
           <div className="mt-1 text-5xl font-bold" data-testid="balance">{w.balance}</div>
           <div className="text-sm text-indigo-800">credits</div>
         </div>
@@ -51,13 +51,33 @@ export default function Wallet() {
         <Stat icon={<Undo2 size={18} />} label="Refunded" value={w.refunded} hint="Cancellation refunds" tone="text-amber-600" />
       </section>
 
-      <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm ${reconciled ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>
-        <ShieldCheck size={18} />
-        <span>
-          {reconciled ? 'Ledger reconciled:' : 'Mismatch!'} {w.earned} earned + {w.refunded} refunded − {w.spent} spent = <b>{w.earned + w.refunded - w.spent}</b>
-          {' '}(balance {w.balance})
-        </span>
-      </div>
+      {/* visual credit flow bar */}
+      {(() => {
+        const totalFlow = Math.max(1, w.earned + w.refunded + w.spent);
+        const pEarned = Math.round((w.earned / totalFlow) * 100);
+        const pRefund = Math.round((w.refunded / totalFlow) * 100);
+        const pSpent = Math.max(0, 100 - pEarned - pRefund);
+        return (
+          <div className={`${card} space-y-2.5 p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1.5 font-semibold text-navy-900">
+                <ShieldCheck size={16} className={reconciled ? 'text-emerald-600' : 'text-rose-600'} />
+                {reconciled ? 'Ledger reconciled' : 'Mismatch!'}: {w.earned} + {w.refunded} − {w.spent} = <b>{w.balance}</b>
+              </span>
+              <span className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Earned ({w.earned})</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-400" /> Refunded ({w.refunded})</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-400" /> Spent ({w.spent})</span>
+              </span>
+            </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden>
+              {w.earned > 0 && <div className="bg-emerald-500 transition-all" style={{ width: `${pEarned}%` }} />}
+              {w.refunded > 0 && <div className="bg-amber-400 transition-all" style={{ width: `${pRefund}%` }} />}
+              {w.spent > 0 && <div className="bg-rose-400 transition-all" style={{ width: `${pSpent}%` }} />}
+            </div>
+          </div>
+        );
+      })()}
 
       <section className={`${card} overflow-hidden`}>
         <h2 className="border-b border-slate-100 px-5 py-4 font-bold text-navy-900">Transaction history ({txs.length})</h2>
@@ -71,16 +91,20 @@ export default function Wallet() {
                   <tr><th className="px-5 py-3">Transaction</th><th className="px-3 py-3">Type</th><th className="px-3 py-3">Description</th><th className="px-3 py-3">Date & time</th><th className="px-3 py-3">Booking</th><th className="px-5 py-3 text-right">Credits</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {txs.map((t) => (
-                    <tr key={t.id}>
-                      <td className="px-5 py-3 font-mono text-xs">{t.id}</td>
-                      <td className="px-3 py-3"><Badge tone={typeInfo[t.type].tone}>{typeInfo[t.type].label}</Badge></td>
-                      <td className="px-3 py-3 text-slate-600">{t.description}</td>
-                      <td className="whitespace-nowrap px-3 py-3 text-slate-500">{fmtShort(t.createdAt)}</td>
-                      <td className="px-3 py-3 font-mono text-xs">{t.bookingId ?? '—'}</td>
-                      <td className={`px-5 py-3 text-right font-bold ${t.amount >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{t.amount > 0 ? '+' : ''}{t.amount}</td>
-                    </tr>
-                  ))}
+                  {txs.map((t) => {
+                    const info = typeInfo[t.type];
+                    const Icon = info.icon;
+                    return (
+                      <tr key={t.id}>
+                        <td className="px-5 py-3 font-mono text-xs">{t.id}</td>
+                        <td className="px-3 py-3"><Badge tone={info.tone}><Icon size={12} aria-hidden /> {info.label}</Badge></td>
+                        <td className="px-3 py-3 text-slate-600">{t.description}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-500">{fmtShort(t.createdAt)}</td>
+                        <td className="px-3 py-3 font-mono text-xs">{t.bookingId ?? '—'}</td>
+                        <td className={`px-5 py-3 text-right font-bold ${t.amount >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{t.amount > 0 ? '+' : ''}{t.amount}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

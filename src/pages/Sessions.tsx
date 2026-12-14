@@ -1,4 +1,4 @@
-import { Calendar, CalendarX2, Clock, List, Star, XCircle } from 'lucide-react';
+import { Calendar, CalendarX2, CheckCircle2, Clock, Coins, List, Star, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { SessionsCalendar } from '../components/SessionsCalendar';
 import { Avatar, EmptyState, Modal, Stars, StatusBadge, btnDanger, btnGhost, btnPrimary, card } from '../components/ui';
@@ -30,11 +30,15 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((f) => (
-            <button key={f} onClick={() => { setFilter(f); setView('list'); }} className={`b3d b3d-soft rounded-full px-4 py-1.5 text-sm font-semibold ${view === 'list' && filter === f ? 'is-on' : ''}`}>
-              {f} {f === 'All' ? mine.length : count(f)}
-            </button>
-          ))}
+          {(['All', 'Booked', 'Completed', 'Cancelled'] as const).map((f) => {
+            const Icon = f === 'Booked' ? Clock : f === 'Completed' ? CheckCircle2 : f === 'Cancelled' ? XCircle : null;
+            return (
+              <button key={f} onClick={() => { setFilter(f); setView('list'); }} className={`b3d b3d-soft inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold ${view === 'list' && filter === f ? 'is-on' : ''}`}>
+                {Icon && <Icon size={14} aria-hidden />}
+                {f} <span className="opacity-70">{f === 'All' ? mine.length : count(f)}</span>
+              </button>
+            );
+          })}
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setView('list')} className={`b3d b3d-soft inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${view === 'list' ? 'is-on' : ''}`}>
@@ -67,10 +71,17 @@ export default function Sessions({ go }: { go: (r: Route) => void }) {
                   <StatusBadge status={b.status} />
                 </div>
                 <div className="mt-3 flex items-center gap-2 text-sm text-slate-600"><Avatar member={mentor} size={24} /> {b.mentorName}</div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                  <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-xs text-slate-400">Date & time</dt><dd className="font-semibold">{fmtDateTime(b.start)}</dd></div>
-                  <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-xs text-slate-400">Duration · Paid</dt><dd className="font-semibold"><Clock size={12} className="mr-1 inline" />{b.duration} min · {credits(b.cost)}</dd></div>
-                </dl>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-slate-700" title="Session date and time">
+                    <Calendar size={13} className="text-indigo-600" aria-hidden /> {fmtDateTime(b.start)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-slate-50 px-3 py-2 text-slate-700" title={`${b.duration} minutes`}>
+                    <Clock size={13} aria-hidden /> {b.duration}m
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-2 text-amber-900" title={`Paid ${credits(b.cost)}`}>
+                    <Coins size={13} aria-hidden /> {b.cost} cr
+                  </span>
+                </div>
                 {b.status === 'Cancelled' && <p className="mt-3 text-sm text-slate-500">Refunded {credits(b.refund ?? 0)}.</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   {b.status === 'Booked' && (

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CalendarCheck, Coins, GraduationCap, LayoutDashboard, Moon, RotateCcw, Store, Sun, Users } from 'lucide-react';
+import { ArrowLeftRight, CalendarCheck, Coins, GraduationCap, LayoutDashboard, Moon, RotateCcw, Store, Sun } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { getBalance } from '../logic';
 import { ROLL_NUMBER } from '../format';
@@ -72,6 +72,8 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
   const [confirmReset, setConfirmReset] = useState(false);
   const { dark, toggle } = useTheme();
   const balance = getBalance(state, currentMemberId);
+  const activeNav = NAV.find((n) => n.route === route) ?? NAV[0];
+  const ActiveIcon = activeNav.icon;
 
   return (
     <div className="min-h-screen lg:pl-64">
@@ -112,13 +114,12 @@ export function Layout({ route, go, children }: { route: Route; go: (r: Route) =
           <span className="lg:hidden">
             <Logo compact />
           </span>
-          <span className="hidden items-center gap-2 text-sm text-slate-500 lg:flex">
-            <Users size={16} /> Viewing as
+          <span className="hidden items-center gap-2 text-sm font-semibold text-navy-900 lg:flex">
+            <ActiveIcon size={16} className="text-indigo-600" /> {activeNav.label}
           </span>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
-            <button onClick={() => go('wallet')} className="b3d b3d-gold flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-bold" aria-label={`Balance ${balance} credits`}>
+            <button onClick={() => go('wallet')} title={`${balance} credits`} className="b3d b3d-gold flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-bold" aria-label={`Balance ${balance} credits`}>
               <Coins size={16} /> {balance}
-              <span className="hidden text-xs font-medium sm:inline">credits</span>
             </button>
             <MemberSelect />
             <button onClick={toggle} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to night mode'} title={dark ? 'Light mode' : 'Night mode'} className="b3d b3d-soft rounded-xl p-2">

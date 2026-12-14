@@ -1,8 +1,8 @@
-import { CheckCheck, Inbox, Plus, Trash2 } from 'lucide-react';
+import { Calendar, CheckCheck, Clock, Coins, Hourglass, Inbox, Layers, Plus, Star, Trash2, User } from 'lucide-react';
 import { useState } from 'react';
-import { Badge, EmptyState, StatusBadge, btnGhost, btnPrimary, card, input } from '../components/ui';
+import { CategoryBadge, EmptyState, LevelBadge, SlotMeter, StatusBadge, btnGhost, btnPrimary, card, input } from '../components/ui';
 import { useToast } from '../components/Toast';
-import { credits, fmtDateTime, toLocalInput } from '../format';
+import { fmtDateTime, toLocalInput } from '../format';
 import { averageRating, getAvailableSlots } from '../logic';
 import { useStore } from '../store';
 import { CATEGORIES, DURATIONS, LEVELS } from '../types';
@@ -56,9 +56,9 @@ export default function Mentor() {
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Active offers</div><div className="mt-1 text-3xl font-bold text-navy-900">{offers.length}</div></div>
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits pending</div><div className="mt-1 text-3xl font-bold text-sky-600">{pending}</div></div>
-        <div className={`${card} p-5`}><div className="text-xs font-semibold uppercase text-slate-400">Credits earned from teaching</div><div className="mt-1 text-3xl font-bold text-emerald-600">{earned}</div></div>
+        <div className={`${card} p-5`}><div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-400"><Layers size={14} className="text-indigo-600" /> Active offers</div><div className="mt-1 text-3xl font-bold text-navy-900">{offers.length}</div></div>
+        <div className={`${card} p-5`}><div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-400"><Hourglass size={14} className="text-sky-600" /> Credits pending</div><div className="mt-1 text-3xl font-bold text-sky-600">{pending}</div></div>
+        <div className={`${card} p-5`}><div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-400"><Coins size={14} className="text-emerald-600" /> Credits earned</div><div className="mt-1 text-3xl font-bold text-emerald-600">{earned}</div></div>
       </section>
 
       {/* bookings */}
@@ -73,11 +73,16 @@ export default function Mentor() {
                 <div className="min-w-[10rem] flex-1">
                   <div className="font-mono text-xs text-slate-400">{b.id}</div>
                   <div className="font-semibold text-navy-900">{b.skillTitle}</div>
-                  <div className="text-sm text-slate-500">Learner: {b.learnerName}</div>
+                  <div className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500"><User size={13} aria-hidden /> {b.learnerName}</div>
                 </div>
                 <div className="text-sm text-slate-600">
-                  <div className="font-medium">{fmtDateTime(b.start)}</div>
-                  <div className="text-xs text-slate-400">{b.duration} min · {b.status === 'Completed' ? 'earned' : 'to earn'} {credits(b.cost)}</div>
+                  <div className="flex items-center gap-1.5 font-medium"><Calendar size={13} className="text-indigo-600" aria-hidden /> {fmtDateTime(b.start)}</div>
+                  <div className="mt-0.5 flex items-center gap-3 text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-1"><Clock size={12} aria-hidden /> {b.duration}m</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-indigo-700" title={b.status === 'Completed' ? 'Earned' : 'To earn'}>
+                      <Coins size={12} aria-hidden /> +{b.cost} cr
+                    </span>
+                  </div>
                 </div>
                 <StatusBadge status={b.status} />
                 {b.status === 'Booked' && (
@@ -143,13 +148,22 @@ export default function Mentor() {
               {offers.map((o) => {
                 const free = getAvailableSlots(o, now).length;
                 return (
-                  <li key={o.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-3">
-                    <div className="font-semibold text-navy-900">{o.title}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                      <Badge tone="indigo">{o.category}</Badge> {o.level} · {o.duration} min · {credits(o.cost)}
+                  <li key={o.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-semibold text-navy-900">{o.title}</div>
+                      <SlotMeter total={o.slots.length} open={free} />
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {o.ratingCount ? `★ ${averageRating(o).toFixed(1)} (${o.ratingCount})` : 'No ratings yet'} · {free === 0 ? 'Fully Booked' : `${free} open slot${free === 1 ? '' : 's'}`}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                      <CategoryBadge category={o.category} />
+                      <LevelBadge level={o.level} />
+                    </div>
+                    <div className="mt-2 flex items-center gap-3 text-xs font-semibold text-slate-600">
+                      <span className="inline-flex items-center gap-1 text-indigo-700" title={`${o.cost} credits`}><Coins size={12} aria-hidden /> {o.cost} cr</span>
+                      <span className="inline-flex items-center gap-1" title={`${o.duration} minutes`}><Clock size={12} aria-hidden /> {o.duration}m</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Star size={12} className="fill-amber-400 text-amber-400" aria-hidden />
+                        {o.ratingCount ? `${averageRating(o).toFixed(1)} (${o.ratingCount})` : 'New'}
+                      </span>
                     </div>
                   </li>
                 );

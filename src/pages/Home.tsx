@@ -1,8 +1,8 @@
-import { ArrowRight, CalendarClock, Coins, Compass, Handshake, Hourglass, ShieldCheck, Sparkles, Star, Trophy } from 'lucide-react';
+import { ArrowRight, CalendarClock, CheckCircle2, Clock, Coins, Compass, Handshake, Hourglass, Medal, ShieldCheck, Sparkles, Star, Trophy } from 'lucide-react';
 import { MemberSelect } from '../components/Layout';
 import { SessionsCalendar } from '../components/SessionsCalendar';
-import { Avatar, Badge, btnGhost, btnPrimary, card } from '../components/ui';
-import { ROLL_NUMBER, credits } from '../format';
+import { Avatar, CategoryBadge, LevelBadge, SlotMeter, btnGhost, btnPrimary, card } from '../components/ui';
+import { ROLL_NUMBER } from '../format';
 import { averageRating, getAvailableSlots, getRecommendedOffers, getWalletSummary } from '../logic';
 import type { Route } from '../router';
 import { useStore } from '../store';
@@ -44,10 +44,10 @@ export default function Home({ go }: { go: (r: Route) => void }) {
               <Compass size={18} /> Explore the Marketplace <ArrowRight size={16} />
             </button>
             <MemberSelect />
-            <div className="flex items-center gap-2 neu rounded-2xl px-4 py-2.5 font-bold text-indigo-700">
+            <div className="flex items-center gap-2 neu rounded-2xl px-4 py-2.5 font-bold text-indigo-700" title={`${w.balance} credits for ${me.name}`}>
               <Coins size={18} />
               <span className="text-xl leading-none">{w.balance}</span>
-              <span className="text-xs font-semibold">credits for {me.name.split(' ')[0]}</span>
+              <span className="text-xs font-semibold">credits · {me.name.split(' ')[0]}</span>
             </div>
           </div>
         </div>
@@ -86,16 +86,33 @@ export default function Home({ go }: { go: (r: Route) => void }) {
         <div className={`${card} p-6`}>
           <h2 className="mb-4 flex items-center gap-2 font-bold text-navy-900"><Trophy size={18} className="text-amber-500" /> Top mentors</h2>
           <ol className="space-y-3">
-            {board.map(({ m, sessions, credits: earned }, i) => (
-              <li key={m.id} className="flex items-center gap-3">
-                <span className="w-4 text-sm font-bold text-slate-400">{i + 1}</span>
-                <Avatar member={m} size={32} />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-navy-900">{m.name}</div>
-                  <div className="text-xs text-slate-500">{sessions} completed · {earned} credits earned</div>
-                </div>
-              </li>
-            ))}
+            {(() => {
+              const maxSessions = Math.max(1, ...board.map((x) => x.sessions));
+              const medalColor = ['text-amber-500', 'text-slate-400', 'text-amber-700'];
+              return board.map(({ m, sessions, credits: earned }, i) => (
+                <li key={m.id} className="space-y-1.5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex w-5 justify-center text-sm font-bold text-slate-400" aria-label={`Rank ${i + 1}`}>
+                      {i < 3 ? <Medal size={16} className={medalColor[i]} /> : i + 1}
+                    </span>
+                    <Avatar member={m} size={32} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold text-navy-900">{m.name}</div>
+                      <div className="flex items-center gap-3 text-xs text-slate-500" title={`${sessions} completed sessions, ${earned} credits earned`}>
+                        <span className="inline-flex items-center gap-1"><CheckCircle2 size={12} className="text-emerald-600" /> {sessions}</span>
+                        <span className="inline-flex items-center gap-1"><Coins size={12} className="text-amber-500" /> {earned}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="ml-8 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-indigo-600 transition-all"
+                      style={{ width: `${sessions === 0 ? 0 : Math.max(12, Math.round((sessions / maxSessions) * 100))}%` }}
+                    />
+                  </div>
+                </li>
+              ));
+            })()}
           </ol>
           <p className="mt-4 text-[11px] text-slate-400">Updates as mentors complete sessions.</p>
         </div>
@@ -136,24 +153,25 @@ export default function Home({ go }: { go: (r: Route) => void }) {
               return (
                 <article key={o.id} className="neu-in flex flex-col rounded-2xl p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tone="indigo">{o.category}</Badge>
-                    <Badge tone="slate">{o.level}</Badge>
+                    <CategoryBadge category={o.category} />
+                    <LevelBadge level={o.level} />
                   </div>
                   <h3 className="mt-2.5 font-bold text-navy-900">{o.title}</h3>
                   <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
                     <Avatar member={mentor} size={22} /> {o.mentorName}
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
-                    <span className="font-bold text-indigo-700">{credits(o.cost)} · {o.duration}m</span>
-                    <span className="inline-flex items-center gap-1">
+                  <div className="mt-3 flex items-center gap-3 text-xs font-semibold text-slate-600">
+                    <span className="inline-flex items-center gap-1 text-indigo-700" title={`${o.cost} credits`}><Coins size={13} /> {o.cost}</span>
+                    <span className="inline-flex items-center gap-1" title={`${o.duration} minutes`}><Clock size={13} /> {o.duration}m</span>
+                    <span className="ml-auto inline-flex items-center gap-1">
                       <Star size={12} className="fill-amber-400 text-amber-400" />
                       {o.ratingCount ? averageRating(o).toFixed(1) : 'New'}
                     </span>
                   </div>
                   <div className="mt-3 flex items-center justify-between pt-1">
-                    <span className="text-xs font-medium text-emerald-700">{free} slot{free === 1 ? '' : 's'} open</span>
+                    <SlotMeter total={o.slots.length} open={free} />
                     <button className={btnPrimary + ' !px-3 !py-1.5 !text-xs'} onClick={() => go('marketplace')}>
-                      Book in Marketplace
+                      Book <ArrowRight size={13} />
                     </button>
                   </div>
                 </article>

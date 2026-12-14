@@ -1,6 +1,20 @@
-import { Star, X } from 'lucide-react';
+import {
+  BookOpen,
+  Briefcase,
+  Camera,
+  CheckCircle2,
+  Clock,
+  Code2,
+  Film,
+  Languages,
+  Music,
+  Palette,
+  Star,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
-import type { Member } from '../types';
+import type { Category, Level, Member } from '../types';
 
 export function Avatar({ member, size = 36 }: { member: Pick<Member, 'initials' | 'hue'> | undefined; size?: number }) {
   return (
@@ -26,8 +40,82 @@ export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?
   return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}>{children}</span>;
 }
 
+const CATEGORY_ICON: Record<Category, typeof Code2> = {
+  Programming: Code2,
+  Design: Palette,
+  Languages,
+  Music,
+  Academics: BookOpen,
+  Business: Briefcase,
+  Photography: Camera,
+  'Video Editing': Film,
+};
+
+export function CategoryBadge({ category }: { category: Category }) {
+  const Icon = CATEGORY_ICON[category];
+  return (
+    <Badge tone="indigo">
+      <Icon size={12} aria-hidden /> {category}
+    </Badge>
+  );
+}
+
+const LEVEL_CFG: Record<Level, { tone: 'green' | 'amber' | 'red'; bars: number }> = {
+  Beginner: { tone: 'green', bars: 1 },
+  Intermediate: { tone: 'amber', bars: 2 },
+  Advanced: { tone: 'red', bars: 3 },
+};
+
+export function LevelBadge({ level }: { level: Level }) {
+  const { tone, bars } = LEVEL_CFG[level];
+  return (
+    <Badge tone={tone}>
+      <span className="inline-flex items-end gap-[2px]" aria-hidden>
+        {[1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className={`w-[3px] rounded-full ${i <= bars ? 'bg-current' : 'bg-current opacity-25'}`}
+            style={{ height: 4 + i * 2.5 }}
+          />
+        ))}
+      </span>
+      {level}
+    </Badge>
+  );
+}
+
 export function StatusBadge({ status }: { status: 'Booked' | 'Completed' | 'Cancelled' }) {
-  return <Badge tone={status === 'Booked' ? 'blue' : status === 'Completed' ? 'green' : 'red'}>{status}</Badge>;
+  const Icon = status === 'Booked' ? Clock : status === 'Completed' ? CheckCircle2 : XCircle;
+  return (
+    <Badge tone={status === 'Booked' ? 'blue' : status === 'Completed' ? 'green' : 'red'}>
+      <Icon size={12} aria-hidden /> {status}
+    </Badge>
+  );
+}
+
+export function SlotMeter({ total, open }: { total: number; open: number }) {
+  if (open === 0) {
+    return (
+      <Badge tone="red">
+        <XCircle size={12} aria-hidden /> Fully Booked
+      </Badge>
+    );
+  }
+  const dots = Math.min(Math.max(total, open), 5);
+  const openDots = Math.min(open, dots);
+  return (
+    <Badge tone="green">
+      <span className="inline-flex items-center gap-[3px]" aria-hidden>
+        {Array.from({ length: dots }).map((_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 w-1.5 rounded-full ${i < openDots ? 'bg-emerald-500 dark:bg-emerald-300' : 'bg-current opacity-25'}`}
+          />
+        ))}
+      </span>
+      {open} open
+    </Badge>
+  );
 }
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
