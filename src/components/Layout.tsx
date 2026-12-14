@@ -34,7 +34,7 @@ export function MemberSelect({ dark = false }: { dark?: boolean }) {
   return (
     <label className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${dark ? 'border-white/20 bg-white/10 text-white' : 'border-slate-200 bg-white'}`}>
       <Avatar member={me} size={30} />
-      <span className="flex flex-col">
+      <span className="flex flex-col whitespace-nowrap">
         <span className={`text-[10px] font-semibold uppercase tracking-wider ${dark ? 'text-indigo-200' : 'text-slate-400'}`}>Demo member</span>
         <select
           aria-label="Switch demo member"
