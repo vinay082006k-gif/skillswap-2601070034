@@ -14,7 +14,7 @@ npm test           # 31 automated business-rule tests
 npm run build      # production build into dist/
 ```
 
-## How it works (for your viva)
+## How it works
 
 | File | Role |
 |---|---|
@@ -31,7 +31,7 @@ Key ideas:
 4. Mentors are paid **only** when they mark a Booked session Completed after its start time.
 5. Cancellation refund: `>= 2h` before start -> full; otherwise `floor(cost / 2)`.
 
-## Demo script (≈3 minutes)
+## Features
 
 1. Dashboard: roll number, member selector, balance.
 2. Marketplace: search "react" / "Priya", filter + sort; open "Calculus" (Fully Booked); try your own offer.
